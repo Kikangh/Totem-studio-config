@@ -172,8 +172,8 @@
         };
         // 2026-12-15 : remplacent les &to, qui éteindraient WIN. Éteignent les calques basculables
         // (ARROW, NUMBERS, KEYPAD) sans toucher à WIN : même effet que &to 0 / &to KEYPAD.
+        // Retour à la base (garde le mode Mac/Windows)
         to_base: to_base {
-            label = "Retour à la base (garde le mode Mac/Windows)";
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
             wait-ms = <0>;
@@ -184,8 +184,8 @@
                 , <&tog_off KEYPAD>
                 ;
         };
+        // Pavé numérique (garde le mode Mac/Windows)
         to_keypad: to_keypad {
-            label = "Pavé numérique (garde le mode Mac/Windows)";
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
             wait-ms = <0>;
@@ -197,8 +197,8 @@
                 ;
         };
         // 2026-12-15 : profil Bluetooth + mode. Idempotentes : réappuyer après un redémarrage pour retrouver le mode.
+        // Mac : profil BT 0 + mode Mac
         mac_sel: mac_sel {
-            label = "Mac : profil BT 0 + mode Mac";
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
             wait-ms = <0>;
@@ -208,8 +208,8 @@
                 , <&tog_off WIN>
                 ;
         };
+        // PC : profil BT 1 + mode Windows
         pc_sel: pc_sel {
-            label = "PC : profil BT 1 + mode Windows";
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
             wait-ms = <0>;
@@ -220,8 +220,8 @@
                 ;
         };
         // 2026-12-15 : équivalents Windows
+        // Windows : Alt+Tab maintenu, flèches pour choisir
         apps_list_w: apps_list_w {
-            label = "Windows : Alt+Tab maintenu, flèches pour choisir";
             compatible = "zmk,behavior-macro";
             tap-ms = <40>;
             #binding-cells = <0>;
@@ -232,8 +232,8 @@
                 , <&macro_release &mo SWITCH &kp LALT>
                 ;
         };
+        // Windows : espace insécable + : + espace insécable (AltGr+espace)
         spacecolon_w: spacecolon_w {
-            label = "Windows : espace insécable + : + espace insécable (AltGr+espace)";
             compatible = "zmk,behavior-macro";
             tap-ms = <40>;
             #binding-cells = <0>;
