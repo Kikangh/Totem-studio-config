@@ -58,6 +58,11 @@ HID2VK = {
  "KP_N0":82,"KP_N1":83,"KP_N2":84,"KP_N3":85,"KP_N4":86,"KP_N5":87,"KP_N6":88,"KP_N7":89,
  "KP_N8":91,"KP_N9":92,"KP_COMMA":95,
 }
+# 2026-12-15 : le Totem envoie la rangée basse décalée pour Optimot ERGO (Windows) ; sur le Mac, la règle
+# Karabiner « Totem : ERGO -> ISO » (karabiner/totem-ergo-vers-iso.json) rend les anciens codes. On applique la
+# même traduction avant de lire la disposition Mac : les caractères affichés sont ceux produits sur Mac ET sous
+# Windows ERGO (identiques).
+MAC_REMAP = {"Z": "NUBS", "X": "Z", "C": "X", "V": "C", "B": "V"}
 ALIAS = {"NUMBER_%d" % i: "N%d" % i for i in range(10)}
 ALIAS.update({"LEFT_BRACKET":"LBKT","RIGHT_BRACKET":"RBKT","APOS":"SQT","APOSTROPHE":"SQT",
  "SINGLE_QUOTE":"SQT","SEMICOLON":"SEMI","SLASH":"FSLH","BACKSLASH":"BSLH","PERIOD":"DOT",
@@ -107,7 +112,7 @@ class Translator:
         return mods, e
 
     def char(self, base, mods, caps=False):
-        vk = HID2VK.get(base)
+        vk = HID2VK.get(MAC_REMAP.get(base, base))
         if vk is None:
             return None
         if "G" in mods or "C" in mods:
@@ -232,6 +237,9 @@ class Renderer:
                  "raw": b, "beh": beh}
             if hold_b == "kp" and hold.get("s"): r["holdName"] = hold["s"]
             return r
+        if beh in self.B and self.B[beh]["kind"] == "toggle-layer":
+            mode = "on" if beh.endswith("on") else "off" if beh.endswith("off") else ""
+            return {"t": {"on": "+ ", "off": "− "}.get(mode, "⇄ ") + self.lname(args[0]), "s": "bascule " + mode, "kind": "layer", "raw": b}
         if beh in self.B and self.B[beh]["kind"] == "mod-morph":
             bb = self.B[beh]["bindings"]
             a, c = self.binding(bb[0]), self.binding(bb[1])
@@ -374,15 +382,25 @@ def build(args):
     rd = Renderer(tr, names, behaviors)
 
     out_layers = [{"name": l["name"], "keys": [rd.binding(b) for b in l["bindings"]]} for l in layers]
+    # 2026-12-15 : calques et combos du mode Windows : la touche GUI est la touche Windows (⊞), pas ⌘
+    def winify(o):
+        if isinstance(o, dict): return {k: (winify(v) if k != "raw" else v) for k, v in o.items()}
+        if isinstance(o, list): return [winify(v) for v in o]
+        return o.replace("⌘", "⊞") if isinstance(o, str) else o
+    WIN_LAYERS = {"WIN", "SWITCH"}
+    for l in out_layers:
+        if l["name"] in WIN_LAYERS or l["name"].endswith("_W"):
+            l["keys"] = winify(l["keys"])
     combos = []
     for c in parse_combos(open(os.path.join(CFG, "combos.dtsi"), encoding="utf-8").read()):
         idx = []
         for tok in c["layers"]:
-            v = expand(tok, defs)
-            if re.fullmatch(r"\d+", v): idx.append(int(v))
+            for v in expand(tok, defs).split():   # un groupe (L_OPTIM…) donne plusieurs numéros
+                if re.fullmatch(r"\d+", v) and int(v) not in idx: idx.append(int(v))
         o = rd.binding(c["binding"])
         b = c["binding"].split()
         if b[0] in ("&to", "&tog", "&mo"): o["target"] = rd.lname(b[1])
+        if re.search(r"[-_]w$", c["id"]): o = winify(o)
         combos.append({"id": c["id"], "binding": c["binding"], "keys": c["keys"], "layers": idx,
                        "layer_tokens": c["layers"], "term": c["term"], "idle": c["idle"],
                        "section": c["section"], "comment": c["comment"], "out": o})

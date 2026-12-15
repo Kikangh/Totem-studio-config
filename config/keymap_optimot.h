@@ -86,11 +86,14 @@
 //#define OP_Z    BSLH  // Z Use this with my tweaked version of Optimot 1.5
 #define OP_CCED    BSLH  // Ç Use this with Optimot 1.8.1
 // Row 4
-#define OP_K    NUBS  // K NonUSBacKslash
-#define OP_Y    Z     // Y
-#define OP_EGRV X     // È
-#define OP_DOT  C     // .
-#define OP_W    V     // W
+// 2026-12-15 : rangée décalée d'un cran pour Optimot ERGO sous Windows (k y è . w sur les touches physiques W X C V B).
+// Sur le Mac (Optimot ISO), la règle Karabiner « Totem : ERGO -> ISO » (karabiner/totem-ergo-vers-iso.json)
+// restitue les anciens codes : z->NUBS, x->z, c->x, v->c, b->v. Anciennes valeurs entre parenthèses.
+#define OP_K    Z     // K (ISO : NUBS)
+#define OP_Y    X     // Y (ISO : Z)
+#define OP_EGRV C     // È (ISO : X)
+#define OP_DOT  V     // . (ISO : C)
+#define OP_W    B     // W (ISO : V)
 #define OP_G    N     // G
 #define OP_C    M     // C
 #define OP_M    COMMA // M
