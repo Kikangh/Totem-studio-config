@@ -245,7 +245,10 @@ class Renderer:
             a, c = self.binding(bb[0]), self.binding(bb[1])
             mods = self.B[beh].get("mods", "")
             mg = "".join(g for key, g in (("CTL","⌃"),("ALT","⌥"),("SFT","⇧"),("GUI","⌘")) if key in mods)
-            return {**a, "morph": mg + "+ → " + c["t"], "raw": b, "beh": beh}
+            here = mg + "+ → " + c["t"]
+            # mod-morph imbriqué : on garde aussi la variante du comportement interne
+            morph = here + (" · " + a["morph"] if a.get("morph") else "")
+            return {**a, "morph": morph, "raw": b, "beh": beh}
         if beh in self.B and self.B[beh]["kind"] == "macro":
             return {"t": beh.replace("_", " "), "s": "macro", "kind": "macro", "macro": beh, "raw": b}
         return {"t": beh, "s": " ".join(args), "kind": "other", "raw": b}
@@ -381,7 +384,9 @@ def build(args):
     behaviors = parse_behaviors(no_comments)
     rd = Renderer(tr, names, behaviors)
 
-    out_layers = [{"name": l["name"], "keys": [rd.binding(b) for b in l["bindings"]]} for l in layers]
+    # src : binding tel qu'écrit dans la keymap (noms OP_*), qsrc : entièrement développé (keycodes QWERTY)
+    out_layers = [{"name": l["name"], "keys": [{**rd.binding(b), "src": b, "qsrc": expand(b, defs)} for b in l["bindings"]]}
+                  for l in layers]
     # 2026-12-15 : calques et combos du mode Windows : la touche GUI est la touche Windows (⊞), pas ⌘
     def winify(o):
         if isinstance(o, dict): return {k: (winify(v) if k != "raw" else v) for k, v in o.items()}
@@ -401,7 +406,7 @@ def build(args):
         b = c["binding"].split()
         if b[0] in ("&to", "&tog", "&mo"): o["target"] = rd.lname(b[1])
         if re.search(r"[-_]w$", c["id"]): o = winify(o)
-        combos.append({"id": c["id"], "binding": c["binding"], "keys": c["keys"], "layers": idx,
+        combos.append({"id": c["id"], "binding": c["binding"], "qbinding": expand(c["binding"], defs), "keys": c["keys"], "layers": idx,
                        "layer_tokens": c["layers"], "term": c["term"], "idle": c["idle"],
                        "section": c["section"], "comment": c["comment"], "out": o})
     macros = []

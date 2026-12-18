@@ -261,6 +261,10 @@ footer { color: var(--muted); font-size: 12px; }
   const h = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
   const L = () => D.layers[S.layer];
+  // calques Windows (WIN, *_W) : modificateurs nommés comme sous Windows
+  const isWin = () => /(^WIN$|_W$)/.test(L().name);
+  const winify = s => s.replace(/⌃/g, "Ctrl+").replace(/⌥/g, "Alt+").replace(/⌘/g, "Win+").replace(/\+\+/g, "+");
+  const morphTxt = k => !k.morph ? "" : (isWin() ? winify(k.morph) : k.morph);
   const lab = k => !k ? "" : (S.label === "q" ? (k.kind === "key" || k.hold != null ? (k.q || k.raw) : k.raw.replace(/^&/, "")) : k.t);
   const fit = (s, max, base) => { const n = [...s].length; return Math.max(11, Math.min(base, Math.floor(max / Math.max(1, n) * 1.75))); };
 
@@ -286,7 +290,7 @@ footer { color: var(--muted); font-size: 12px; }
         x: cx, y: g.y + (hasHold ? 38 : 42) }, grp, kl.main);
       main.setAttribute("font-size", S.label === "q" ? fit(kl.main, 74, 17) : fit(kl.main, 74, 28));
       if (k.kind === "trans") { main.setAttribute("fill", "var(--faint)"); main.setAttribute("font-size", 16); }
-      const sub = S.label === "q" ? "" : (k.s || (k.morph ? k.morph : ""));
+      const sub = S.label === "q" ? "" : (k.s || morphTxt(k));
       if (sub && !hasHold) el("text", { class: "sub", x: cx, y: g.y + 68 }, grp, sub);
       if (hasHold) el("text", { class: "hold" + (k.holdKind === "layer" ? " layer" : ""), x: cx, y: g.y + 68 }, grp, k.hold);
       const tip = el("title", {}, grp, [`#${i}`, k.raw, k.q && k.q !== k.raw ? `→ ${k.q}` : "", k.name ? `(${k.name})` : ""].filter(Boolean).join("  "));
@@ -370,10 +374,12 @@ footer { color: var(--muted); font-size: 12px; }
     insp.appendChild(t);
     const used = D.combos.filter(c => c.keys.includes(i) && c.layers.includes(S.layer));
     insp.appendChild(dl([
-      ["Binding ZMK", codeEl(k.raw || "")],
-      ["Keycode envoyé", k.q && k.q !== k.raw ? codeEl(k.q) : null],
+      S.label === "q"
+        ? ["Binding ZMK (QWERTY)", codeEl(k.qsrc || k.raw || "")]
+        : ["Binding ZMK (Optimot)", codeEl(k.src || k.raw || "")],
+      ["Keycodes QWERTY envoyés", S.label !== "q" && k.qsrc && k.qsrc !== k.src ? codeEl(k.qsrc) : null],
       ["Maintien", k.hold ? `${k.hold}${k.holdKind === "layer" ? " (calque)" : " (modificateur)"}` : null],
-      ["Avec ⌘ (mod-morph)", k.morph || null],
+      ["Mod-morph", morphTxt(k) || null],
       ["Raccourci nommé", k.name ? `${k.name}${k.app ? " — " + k.app : ""}` : null],
       ["Note", k.dead ? "touche morte Optimot : elle attend la lettre suivante" : (k.s || null)],
       ["Combos sur ce calque", used.length ? used.map(c => `${c.id} (${c.out.t})`).join(", ") : "aucun"]
@@ -385,7 +391,9 @@ footer { color: var(--muted); font-size: 12px; }
     t.appendChild(sw); t.appendChild(h("span", "mono", c.id)); t.appendChild(h("span", null, `→ ${c.out.t}`)); insp.appendChild(t);
     const keys = c.keys.map(p => `${p} « ${(L().keys[p] || {}).t || "·"} »`).join(" + ");
     insp.appendChild(dl([
-      ["Touches", keys], ["Binding ZMK", codeEl(c.binding)],
+      ["Touches", keys],
+      S.label === "q" ? ["Binding ZMK (QWERTY)", codeEl(c.qbinding || c.binding)] : ["Binding ZMK (Optimot)", codeEl(c.binding)],
+      ["Keycodes QWERTY envoyés", S.label !== "q" && c.qbinding && c.qbinding !== c.binding ? codeEl(c.qbinding) : null],
       ["Délais", `timeout ${c.term} ms · require-prior-idle ${c.idle} ms`],
       ["Calques", c.layers.map(i => D.layers[i].name).join(", ")],
       ["Section", c.section || ""], ["Commentaire", c.comment || null]

@@ -380,6 +380,14 @@
             bindings = <&kp OP_AGRV>, <&kp LA(TAB)>;
             mods = <(MOD_LCTL|MOD_RCTL)>;
         };
+        // 2026-12-18 : Windows, Alt gauche (home row 12) + combo ˆ (17+28) -> AltGr+ˆ (3e niveau Optimot : ¨, ⇧ : ¡)
+        //   Alt gauche est masqué pendant l'envoi ; ⇧ est conservé.
+        cir_w: circumflex_win {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp OP_CIR>, <&kp RA(OP_CIR)>;
+            mods = <(MOD_LALT)>;
+        };
         // 2026-12-15 : navigation texte Windows calquée sur le Mac (calque ARROW_W)
         //   ⌘(Ctrl)+←/→ -> Début/Fin   ⌘(Ctrl)+↑/↓ -> Ctrl+Début/Fin   ⌥(Alt)+flèche -> Ctrl+flèche (mot, paragraphe)
         //   ⇧ est conservé (sélection). Mod-morphs imbriqués : Ctrl d'abord, puis Alt gauche.
